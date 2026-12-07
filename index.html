@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Singularity Base Live Telemetry</title>
+  <style>
+    :root {
+      --bg: #080b12;
+      --card: #111827;
+      --border: #1f2937;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #38bdf8;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      max-width: 720px;
+      margin: 0 auto;
+      line-height: 1.5;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .title h1 { font-size: 1.2rem; font-weight: 700; letter-spacing: -0.02em; }
+    .title p { font-size: 0.78rem; color: var(--muted); }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: rgba(16, 185, 129, 0.12);
+      color: var(--green);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      animation: pulse 1.6s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 480px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .card.full { grid-column: 1 / -1; }
+    .label {
+      font-size: 0.74rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 4px;
+    }
+    .value {
+      font-size: 1.35rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 4px;
+      word-break: break-all;
+    }
+    .spread-bar {
+      height: 8px;
+      background: #1f2937;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 10px 0 6px;
+    }
+    .spread-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.4s ease, background 0.3s ease;
+    }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    .row:last-child { border-bottom: none; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.78rem; }
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    button {
+      flex: 1;
+      background: #1e293b;
+      color: var(--text);
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.primary {
+      background: var(--accent);
+      color: #082f49;
+      border-color: var(--accent);
+    }
+    button:active { transform: scale(0.98); }
+    .addr-btn {
+      background: transparent;
+      border: none;
+      color: var(--accent);
+      font-size: 0.75rem;
+      padding: 2px 6px;
+      flex: none;
+    }
+    footer {
+      text-align: center;
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 18px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title">
+      <h1>Singularity Base Live</h1>
+      <p>Direct Base Mainnet RPC Telemetry</p>
+    </div>
+    <div class="pill" id="statusPill">
+      <span class="dot"></span>
+      <span id="statusText">Connecting</span>
+    </div>
+  </header>
+
+  <div class="grid">
+    <div class="card">
+      <div class="label">Base Block</div>
+      <div class="value" id="blockNum">--</div>
+      <div class="sub" id="gasPrice">Gas: -- gwei</div>
+    </div>
+
+    <div class="card">
+      <div class="label">WETH/USDC Spread</div>
+      <div class="value" id="spreadPct">--%</div>
+      <div class="spread-bar"><div class="spread-fill" id="spreadFill"></div></div>
+      <div class="sub" id="spreadNote">Fee hurdle: 0.35%</div>
+    </div>
+
+    <div class="card full">
+      <div class="label">Live DEX Quotes (WETH / USDC)</div>
+      <div class="row">
+        <span>Aerodrome Classic</span>
+        <span class="mono" id="aeroPrice">$--</span>
+      </div>
+      <div class="row">
+        <span>Uniswap V3 (0.05%)</span>
+        <span class="mono" id="uniPrice">$--</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="label">Burner Wallet</div>
+      <div class="value" id="burnerBal">-- ETH</div>
+      <div class="sub">
+        Nonce: <span id="burnerNonce">--</span><br />
+        <span class="mono">0x9501...3eAC</span>
+        <button class="addr-btn" onclick="copyAddr('0x950161a463b37876A812cbeDA4E7677531993eAC', this)">Copy</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="label">Trust Wallet (Auto-Sweep)</div>
+      <div class="value" id="trustBal">-- ETH</div>
+      <div class="sub">
+        Destination Vault<br />
+        <span class="mono">0xceb4...E3D1</span>
+        <button class="addr-btn" onclick="copyAddr('0xceb4670834396463E74975746C4db22A955eE3D1', this)">Copy</button>
+      </div>
+    </div>
+
+    <div class="card full">
+      <div class="label">FlashTriArb Contract</div>
+      <div class="row">
+        <span class="mono">0x402908d7b71983b599c91e32e20ae965f104b745</span>
+        <button class="addr-btn" onclick="copyAddr('0x402908d7b71983b599c91e32e20ae965f104b745', this)">Copy</button>
+      </div>
+      <div class="row">
+        <span>Contract Status</span>
+        <span id="contractStatus" style="color: var(--muted);">Checking...</span>
+      </div>
+      <div class="row">
+        <span>Last Updated</span>
+        <span class="mono" id="lastUpdated">--</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="primary" onclick="refreshAll()">Refresh Now</button>
+    <button id="autoBtn" onclick="toggleAuto()">Auto: ON (10s)</button>
+  </div>
+
+  <footer>
+    100% live onchain data from Base PublicNode RPC. Zero mock numbers.
+  </footer>
+
+  <script>
+    const RPC = "https://base-rpc.publicnode.com";
+    const BURNER = "0x950161a463b37876A812cbeDA4E7677531993eAC";
+    const TRUST = "0xceb4670834396463E74975746C4db22A955eE3D1";
+    const CONTRACT = "0x402908d7b71983b599c91e32e20ae965f104b745";
+    const AERO_POOL = "0xcDAC0d6c6C59727a65F871236188350531885C43";
+    const UNI_POOL = "0xd0b53D9277642d899DF5C87A3966A349A798F224";
+
+    let autoOn = true;
+    let timer = null;
+
+    async function rpc(method, params) {
+      const res = await fetch(RPC, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params })
+      });
+      const data = await res.json();
+      if (data.error) throw new Error(data.error.message);
+      return data.result;
+    }
+
+    function copyAddr(addr, btn) {
+      navigator.clipboard.writeText(addr);
+      const old = btn.textContent;
+      btn.textContent = "Copied";
+      setTimeout(() => (btn.textContent = old), 1200);
+    }
+
+    async function refreshAll() {
+      const pill = document.getElementById("statusPill");
+      const statusText = document.getElementById("statusText");
+      try {
+        statusText.textContent = "Syncing";
+        const [blockHex, gasHex, bBalHex, bNonceHex, tBalHex, cCode, aeroHex, uniHex] = await Promise.all([
+          rpc("eth_blockNumber", []),
+          rpc("eth_gasPrice", []),
+          rpc("eth_getBalance", [BURNER, "latest"]),
+          rpc("eth_getTransactionCount", [BURNER, "latest"]),
+          rpc("eth_getBalance", [TRUST, "latest"]),
+          rpc("eth_getCode", [CONTRACT, "latest"]),
+          rpc("eth_call", [{ to: AERO_POOL, data: "0x0902f1ac" }, "latest"]),
+          rpc("eth_call", [{ to: UNI_POOL, data: "0x3850c7bd" }, "latest"])
+        ]);
+
+        const blockNum = parseInt(blockHex, 16);
+        const gasGwei = parseInt(gasHex, 16) / 1e9;
+        const bBal = Number(BigInt(bBalHex)) / 1e18;
+        const bNonce = parseInt(bNonceHex, 16);
+        const tBal = Number(BigInt(tBalHex)) / 1e18;
+
+        const r0 = Number(BigInt("0x" + aeroHex.slice(2, 66))) / 1e18;
+        const r1 = Number(BigInt("0x" + aeroHex.slice(66, 130))) / 1e6;
+        const aeroPrice = r1 / r0;
+
+        const sqrtP = Number(BigInt("0x" + uniHex.slice(2, 66)));
+        const uniPrice = Math.pow(sqrtP / Math.pow(2, 96), 2) * 1e12;
+
+        const spread = (Math.abs(aeroPrice - uniPrice) / Math.min(aeroPrice, uniPrice)) * 100;
+
+        document.getElementById("blockNum").textContent = blockNum.toLocaleString();
+        document.getElementById("gasPrice").textContent = `Gas: ${gasGwei.toFixed(5)} gwei`;
+        document.getElementById("aeroPrice").textContent = `$${aeroPrice.toFixed(2)}`;
+        document.getElementById("uniPrice").textContent = `$${uniPrice.toFixed(2)}`;
+        document.getElementById("spreadPct").textContent = `${spread.toFixed(4)}%`;
+
+        const fill = document.getElementById("spreadFill");
+        const pctWidth = Math.min(100, (spread / 0.5) * 100);
+        fill.style.width = `${pctWidth}%`;
+        fill.style.background = spread >= 0.35 ? "var(--green)" : "var(--accent)";
+        document.getElementById("spreadNote").textContent =
+          spread >= 0.35 ? "Above 0.35% hurdle (viable window)" : "Below 0.35% fee hurdle (guard active)";
+
+        document.getElementById("burnerBal").textContent = `${bBal.toFixed(8)} ETH`;
+        document.getElementById("burnerNonce").textContent = bNonce;
+        document.getElementById("trustBal").textContent = `${tBal.toFixed(8)} ETH`;
+
+        const codeLen = cCode.length - 2;
+        const cEl = document.getElementById("contractStatus");
+        cEl.textContent = codeLen > 100 ? `Verified Active (${codeLen / 2} bytes)` : "Not Found";
+        cEl.style.color = codeLen > 100 ? "var(--green)" : "var(--red)";
+
+        document.getElementById("lastUpdated").textContent = new Date().toLocaleTimeString();
+        statusText.textContent = "Live";
+        pill.style.color = "var(--green)";
+      } catch (err) {
+        statusText.textContent = "RPC Error";
+        pill.style.color = "var(--red)";
+      }
+    }
+
+    function toggleAuto() {
+      autoOn = !autoOn;
+      const btn = document.getElementById("autoBtn");
+      btn.textContent = autoOn ? "Auto: ON (10s)" : "Auto: OFF";
+      if (autoOn) {
+        timer = setInterval(refreshAll, 10000);
+      } else {
+        clearInterval(timer);
+      }
+    }
+
+    refreshAll();
+    timer = setInterval(refreshAll, 10000);
+  </script>
+</body>
+</html>
