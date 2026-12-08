@@ -1,347 +1,512 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Singularity Base Live Telemetry</title>
-  <style>
-    :root {
-      --bg: #080b12;
-      --card: #111827;
-      --border: #1f2937;
-      --text: #f3f4f6;
-      --muted: #9ca3af;
-      --accent: #38bdf8;
-      --green: #10b981;
-      --amber: #f59e0b;
-      --red: #ef4444;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding: 16px;
-      max-width: 720px;
-      margin: 0 auto;
-      line-height: 1.5;
-    }
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 16px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--border);
-    }
-    .title h1 { font-size: 1.2rem; font-weight: 700; letter-spacing: -0.02em; }
-    .title p { font-size: 0.78rem; color: var(--muted); }
-    .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      font-weight: 600;
-      background: rgba(16, 185, 129, 0.12);
-      color: var(--green);
-      border: 1px solid rgba(16, 185, 129, 0.3);
-    }
-    .dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--green);
-      animation: pulse 1.6s infinite;
-    }
-    @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.3; }
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-    @media (max-width: 480px) {
-      .grid { grid-template-columns: 1fr; }
-    }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-    }
-    .card.full { grid-column: 1 / -1; }
-    .label {
-      font-size: 0.74rem;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      margin-bottom: 4px;
-    }
-    .value {
-      font-size: 1.35rem;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-    }
-    .sub {
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-top: 4px;
-      word-break: break-all;
-    }
-    .spread-bar {
-      height: 8px;
-      background: #1f2937;
-      border-radius: 999px;
-      overflow: hidden;
-      margin: 10px 0 6px;
-    }
-    .spread-fill {
-      height: 100%;
-      width: 0%;
-      background: var(--accent);
-      transition: width 0.4s ease, background 0.3s ease;
-    }
-    .row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.85rem;
-      padding: 6px 0;
-      border-bottom: 1px solid rgba(255,255,255,0.05);
-    }
-    .row:last-child { border-bottom: none; }
-    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.78rem; }
-    .actions {
-      display: flex;
-      gap: 10px;
-      margin-top: 12px;
-    }
-    button {
-      flex: 1;
-      background: #1e293b;
-      color: var(--text);
-      border: 1px solid #334155;
-      border-radius: 10px;
-      padding: 10px 14px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    button.primary {
-      background: var(--accent);
-      color: #082f49;
-      border-color: var(--accent);
-    }
-    button:active { transform: scale(0.98); }
-    .addr-btn {
-      background: transparent;
-      border: none;
-      color: var(--accent);
-      font-size: 0.75rem;
-      padding: 2px 6px;
-      flex: none;
-    }
-    footer {
-      text-align: center;
-      font-size: 0.74rem;
-      color: var(--muted);
-      margin-top: 18px;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Singularity V9.1 — Base Mainnet &amp; Morpho Liquidation Radar</title>
+<style>
+  :root {
+    --bg: #070b12;
+    --card: #0f1623;
+    --card2: #141d2e;
+    --border: #1e2a3e;
+    --text: #e6edf7;
+    --muted: #8a9bb5;
+    --green: #10b981;
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --blue: #3b82f6;
+    --purple: #8b5cf6;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 14px;
+    line-height: 1.45;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 16px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 14px;
+  }
+  .title-block h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: 0.2px; }
+  .title-block p { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+  .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.75rem;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(16, 185, 129, 0.12);
+    color: var(--green);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    font-weight: 600;
+  }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); animation: pulse 1.6s infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+  button, select {
+    background: var(--card2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 11px;
+    font-size: 0.8rem;
+    cursor: pointer;
+  }
+  button:hover { border-color: var(--blue); }
+  button.active { background: rgba(59, 130, 246, 0.18); border-color: var(--blue); color: #93c5fd; }
+
+  .section-title {
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--muted);
+    margin: 14px 0 8px;
+    font-weight: 700;
+  }
+  .grid-4 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 10px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .card .label { font-size: 0.74rem; color: var(--muted); }
+  .card .val { font-size: 1.22rem; font-weight: 700; margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
+  .card .sub { font-size: 0.74rem; color: var(--muted); word-break: break-all; }
+  .card .sub a { color: var(--blue); text-decoration: none; }\n
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+  }
+  .toolbar-group { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
+  .table-wrap {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow-x: auto;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+  th {
+    text-align: left;
+    padding: 10px 12px;
+    background: var(--card2);
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 0.74rem;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 0.72rem;
+    font-weight: 700;
+  }
+  .b-red { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); }
+  .b-amber { background: rgba(245, 158, 11, 0.16); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.35); }
+  .b-green { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35); }
+  .b-muted { background: rgba(138, 155, 181, 0.14); color: var(--muted); border: 1px solid var(--border); }
+  a.addr { color: var(--blue); text-decoration: none; font-family: monospace; font-size: 0.78rem; }
+  .err { color: var(--red); font-size: 0.82rem; padding: 12px; }
+  footer { text-align: center; font-size: 0.74rem; color: var(--muted); margin-top: 16px; padding-bottom: 12px; }
+</style>
 </head>
 <body>
+<div class="wrap">
   <header>
-    <div class="title">
-      <h1>Singularity Base Live</h1>
-      <p>Direct Base Mainnet RPC Telemetry</p>
+    <div class="title-block">
+      <h1>Singularity V9.1 — Base &amp; Morpho Liquidation Radar</h1>
+      <p id="syncStatus">Connecting to Base Mainnet RPC &amp; Morpho Blue API...</p>
     </div>
-    <div class="pill" id="statusPill">
-      <span class="dot"></span>
-      <span id="statusText">Connecting</span>
+    <div class="controls">
+      <span class="pill"><span class="dot"></span><span id="blockPill">Block --</span></span>
+      <button id="refreshBtn" onclick="loadAll()">Refresh Now</button>
+      <button id="autoBtn" class="active" onclick="toggleAuto()">Auto: 15s</button>
     </div>
   </header>
 
-  <div class="grid">
+  <div class="section-title">V9.0 Execution &amp; Base Mainnet Telemetry</div>
+  <div class="grid-4">
     <div class="card">
-      <div class="label">Base Block</div>
-      <div class="value" id="blockNum">--</div>
-      <div class="sub" id="gasPrice">Gas: -- gwei</div>
+      <div class="label">Burner Wallet (EC2 Sydney)</div>
+      <div class="val" id="burnerBal">-- ETH</div>
+      <div class="sub">Nonce: <span id="burnerNonce">--</span> | <a href="https://basescan.org/address/0x950161a463b37876A812cbeDA4E7677531993eAC" target="_blank">0x9501...3eAC</a></div>
     </div>
-
     <div class="card">
-      <div class="label">WETH/USDC Spread</div>
-      <div class="value" id="spreadPct">--%</div>
-      <div class="spread-bar"><div class="spread-fill" id="spreadFill"></div></div>
-      <div class="sub" id="spreadNote">Fee hurdle: 0.35%</div>
+      <div class="label">Trust Wallet (Profit Sweep)</div>
+      <div class="val" id="trustBal">-- ETH</div>
+      <div class="sub">Base Gas: <span id="gasGwei">--</span> gwei | <a href="https://basescan.org/address/0xceb4670834396463E74975746C4db22A955eE3D1" target="_blank">0xceb4...E3D1</a></div>
     </div>
-
-    <div class="card full">
-      <div class="label">Live DEX Quotes (WETH / USDC)</div>
-      <div class="row">
-        <span>Aerodrome Classic</span>
-        <span class="mono" id="aeroPrice">$--</span>
-      </div>
-      <div class="row">
-        <span>Uniswap V3 (0.05%)</span>
-        <span class="mono" id="uniPrice">$--</span>
-      </div>
-    </div>
-
     <div class="card">
-      <div class="label">Burner Wallet</div>
-      <div class="value" id="burnerBal">-- ETH</div>
-      <div class="sub">
-        Nonce: <span id="burnerNonce">--</span><br />
-        <span class="mono">0x9501...3eAC</span>
-        <button class="addr-btn" onclick="copyAddr('0x950161a463b37876A812cbeDA4E7677531993eAC', this)">Copy</button>
-      </div>
+      <div class="label">WETH / USDC Live Spread</div>
+      <div class="val" id="dexSpread">-- %</div>
+      <div class="sub" id="dexPrices">UniV3: -- | AeroCL: --</div>
     </div>
-
     <div class="card">
-      <div class="label">Trust Wallet (Auto-Sweep)</div>
-      <div class="value" id="trustBal">-- ETH</div>
-      <div class="sub">
-        Destination Vault<br />
-        <span class="mono">0xceb4...E3D1</span>
-        <button class="addr-btn" onclick="copyAddr('0xceb4670834396463E74975746C4db22A955eE3D1', this)">Copy</button>
-      </div>
-    </div>
-
-    <div class="card full">
-      <div class="label">FlashTriArb Contract</div>
-      <div class="row">
-        <span class="mono">0x402908d7b71983b599c91e32e20ae965f104b745</span>
-        <button class="addr-btn" onclick="copyAddr('0x402908d7b71983b599c91e32e20ae965f104b745', this)">Copy</button>
-      </div>
-      <div class="row">
-        <span>Contract Status</span>
-        <span id="contractStatus" style="color: var(--muted);">Checking...</span>
-      </div>
-      <div class="row">
-        <span>Last Updated</span>
-        <span class="mono" id="lastUpdated">--</span>
-      </div>
+      <div class="label">Balancer FlashLoans (Last 500 Blks)</div>
+      <div class="val" id="flCount">--</div>
+      <div class="sub">TriArb + NextGen Zero-Revert Check</div>
     </div>
   </div>
 
-  <div class="actions">
-    <button class="primary" onclick="refreshAll()">Refresh Now</button>
-    <button id="autoBtn" onclick="toggleAuto()">Auto: ON (10s)</button>
+  <div class="section-title">V9.1 Morpho Blue Liquidation Radar (Base)</div>
+  <div class="grid-4" style="margin-bottom: 10px;">
+    <div class="card">
+      <div class="label">Ready &amp; Profitable (HF &lt; 1.0)</div>
+      <div class="val" style="color: var(--red);" id="kpiReady">--</div>
+      <div class="sub">Collateral &gt; Debt (Zero-Revert Viable)</div>
+    </div>
+    <div class="card">
+      <div class="label">Very Close (HF 1.00 to 1.03)</div>
+      <div class="val" style="color: var(--amber);" id="kpiHot">--</div>
+      <div class="sub">Needs 0% to 2.9% Collateral Drop</div>
+    </div>
+    <div class="card">
+      <div class="label">Watchlist (HF 1.03 to 1.15)</div>
+      <div class="val" style="color: var(--green);" id="kpiWatch">--</div>
+      <div class="sub">Needs 2.9% to 13.0% Collateral Drop</div>
+    </div>
+    <div class="card">
+      <div class="label">Bad Debt Traps Skipped</div>
+      <div class="val" style="color: var(--muted);" id="kpiTrap">--</div>
+      <div class="sub">HF &lt; 1.0 but Collateral &lt;= Debt</div>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <div class="toolbar-group">
+      <button id="fltLiquid" class="active" onclick="setFilterMode('liquid')">Liquid Collateral Only (cbBTC/WETH/cbETH/wstETH)</button>
+      <button id="fltAll" onclick="setFilterMode('all')">All Morpho Markets</button>
+    </div>
+    <div class="toolbar-group">
+      <span style="font-size:0.78rem;color:var(--muted);">Min Debt:</span>
+      <select id="minDebtSel" onchange="renderPositions()">
+        <option value="20" selected>$20+</option>
+        <option value="100">$100+</option>
+        <option value="1000">$1,000+</option>
+        <option value="0">All ($0+)</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Market</th>
+          <th>LLTV</th>
+          <th>Health Factor</th>
+          <th>Drop to Liquidate</th>
+          <th>Debt (USD)</th>
+          <th>Collateral (USD)</th>
+          <th>Est. 4.5% Bonus</th>
+          <th>Borrower</th>
+        </tr>
+      </thead>
+      <tbody id="posBody">
+        <tr><td colspan="8" style="text-align:center;color:var(--muted);padding:20px;">Loading live Morpho Blue positions...</td></tr>
+      </tbody>
+    </table>
   </div>
 
   <footer>
-    100% live onchain data from Base PublicNode RPC. Zero mock numbers.
+    100% Live Onchain Data: Base Mainnet RPC + Morpho Blue API | Burner 0x9501...3eAC | Contract 0x4029...b745
   </footer>
+</div>
 
-  <script>
-    const RPC = "https://base-rpc.publicnode.com";
-    const BURNER = "0x950161a463b37876A812cbeDA4E7677531993eAC";
-    const TRUST = "0xceb4670834396463E74975746C4db22A955eE3D1";
-    const CONTRACT = "0x402908d7b71983b599c91e32e20ae965f104b745";
-    const AERO_POOL = "0xcDAC0d6c6C59727a65F871236188350531885C43";
-    const UNI_POOL = "0xd0b53D9277642d899DF5C87A3966A349A798F224";
+<script>
+const RPCS = ["https://base-rpc.publicnode.com", "https://mainnet.base.org"];
+const BURNER = "0x950161a463b37876A812cbeDA4E7677531993eAC";
+const TRUST = "0xceb4670834396463E74975746C4db22A955eE3D1";
+const VAULT = "0xBA12222222228d8Ba445958a75a0704d566BF2C8";
+const TOPIC0 = "0x0d7d75e01ab95780d3cd1c8ec0dd6c2ce19e3a20427eec8bf53283b6fb8e95f0";
+const TRI_ARB = "0x402908d7b71983b599c91e32e20ae965f104b745";
+const NEXT_GEN = "0x2b9f2c95db46da7d87f201cf1d17966fc0f1d4b7";
+const LIQUID_TOKENS = new Set(["WETH", "CBBTC", "CBETH", "WSTETH", "WEETH", "USDC", "EURC", "ETH"]);
 
-    let autoOn = true;
-    let timer = null;
+let rawPositions = [];
+let filterMode = "liquid";
+let autoRefresh = true;
+let timerId = null;
 
-    async function rpc(method, params) {
-      const res = await fetch(RPC, {
+async function rpcCall(method, params) {
+  for (const url of RPCS) {
+    try {
+      const res = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params })
       });
       const data = await res.json();
-      if (data.error) throw new Error(data.error.message);
-      return data.result;
-    }
+      if (data && data.result !== undefined) return data.result;
+    } catch (e) {}
+  }
+  throw new Error("RPC failed");
+}
 
-    function copyAddr(addr, btn) {
-      navigator.clipboard.writeText(addr);
-      const old = btn.textContent;
-      btn.textContent = "Copied";
-      setTimeout(() => (btn.textContent = old), 1200);
-    }
+function decodePrice(hex) {
+  const sqrtP = Number(BigInt("0x" + hex.slice(2, 66)));
+  return Math.pow(sqrtP / Math.pow(2, 96), 2) * 1e12;
+}
 
-    async function refreshAll() {
-      const pill = document.getElementById("statusPill");
-      const statusText = document.getElementById("statusText");
-      try {
-        statusText.textContent = "Syncing";
-        const [blockHex, gasHex, bBalHex, bNonceHex, tBalHex, cCode, aeroHex, uniHex] = await Promise.all([
-          rpc("eth_blockNumber", []),
-          rpc("eth_gasPrice", []),
-          rpc("eth_getBalance", [BURNER, "latest"]),
-          rpc("eth_getTransactionCount", [BURNER, "latest"]),
-          rpc("eth_getBalance", [TRUST, "latest"]),
-          rpc("eth_getCode", [CONTRACT, "latest"]),
-          rpc("eth_call", [{ to: AERO_POOL, data: "0x0902f1ac" }, "latest"]),
-          rpc("eth_call", [{ to: UNI_POOL, data: "0x3850c7bd" }, "latest"])
-        ]);
+async function loadBaseTelemetry() {
+  try {
+    const [blkHex, gasHex, bBalHex, bNonceHex, tBalHex, uniSlot, aeroSlot] = await Promise.all([
+      rpcCall("eth_blockNumber", []),
+      rpcCall("eth_gasPrice", []),
+      rpcCall("eth_getBalance", [BURNER, "latest"]),
+      rpcCall("eth_getTransactionCount", [BURNER, "latest"]),
+      rpcCall("eth_getBalance", [TRUST, "latest"]),
+      rpcCall("eth_call", [{ to: "0xd0b53D9277642d899DF5C87A3966A349A798F224", data: "0x3850c7bd" }, "latest"]),
+      rpcCall("eth_call", [{ to: "0xb2cc224c1c9feE385f8ad6a55b4d94E92359DC59", data: "0x3850c7bd" }, "latest"])
+    ]);
 
-        const blockNum = parseInt(blockHex, 16);
-        const gasGwei = parseInt(gasHex, 16) / 1e9;
-        const bBal = Number(BigInt(bBalHex)) / 1e18;
-        const bNonce = parseInt(bNonceHex, 16);
-        const tBal = Number(BigInt(tBalHex)) / 1e18;
+    const blk = parseInt(blkHex, 16);
+    const gas = parseInt(gasHex, 16) / 1e9;
+    const bBal = parseInt(bBalHex, 16) / 1e18;
+    const bNonce = parseInt(bNonceHex, 16);
+    const tBal = parseInt(tBalHex, 16) / 1e18;
 
-        const r0 = Number(BigInt("0x" + aeroHex.slice(2, 66))) / 1e18;
-        const r1 = Number(BigInt("0x" + aeroHex.slice(66, 130))) / 1e6;
-        const aeroPrice = r1 / r0;
+    const pUni = decodePrice(uniSlot);
+    const pAero = decodePrice(aeroSlot);
+    const spread = Math.abs(pUni - pAero) / Math.min(pUni, pAero) * 100;
 
-        const sqrtP = Number(BigInt("0x" + uniHex.slice(2, 66)));
-        const uniPrice = Math.pow(sqrtP / Math.pow(2, 96), 2) * 1e12;
+    document.getElementById("blockPill").textContent = "Block " + blk.toLocaleString();
+    document.getElementById("burnerBal").textContent = bBal.toFixed(6) + " ETH";
+    document.getElementById("burnerNonce").textContent = bNonce;
+    document.getElementById("trustBal").textContent = tBal.toFixed(6) + " ETH";
+    document.getElementById("gasGwei").textContent = gas.toFixed(4);
+    document.getElementById("dexSpread").textContent = spread.toFixed(4) + " %";
+    document.getElementById("dexPrices").textContent = `UniV3: $${pUni.toFixed(2)} | AeroCL: $${pAero.toFixed(2)}`;
 
-        const spread = (Math.abs(aeroPrice - uniPrice) / Math.min(aeroPrice, uniPrice)) * 100;
+    const fromHex = "0x" + Math.max(0, blk - 500).toString(16);
+    const tTri = "0x000000000000000000000000" + TRI_ARB.slice(2).toLowerCase();
+    const tNg = "0x000000000000000000000000" + NEXT_GEN.slice(2).toLowerCase();
+    const [logs1, logs2] = await Promise.all([
+      rpcCall("eth_getLogs", [{ address: VAULT, fromBlock: fromHex, toBlock: blkHex, topics: [TOPIC0, tTri] }]),
+      rpcCall("eth_getLogs", [{ address: VAULT, fromBlock: fromHex, toBlock: blkHex, topics: [TOPIC0, tNg] }])
+    ]);
+    document.getElementById("flCount").textContent = `${logs1.length + logs2.length} (Tri: ${logs1.length}, NG: ${logs2.length})`;
+  } catch (e) {
+    document.getElementById("syncStatus").textContent = "RPC error: " + e.message;
+  }
+}
 
-        document.getElementById("blockNum").textContent = blockNum.toLocaleString();
-        document.getElementById("gasPrice").textContent = `Gas: ${gasGwei.toFixed(5)} gwei`;
-        document.getElementById("aeroPrice").textContent = `$${aeroPrice.toFixed(2)}`;
-        document.getElementById("uniPrice").textContent = `$${uniPrice.toFixed(2)}`;
-        document.getElementById("spreadPct").textContent = `${spread.toFixed(4)}%`;
-
-        const fill = document.getElementById("spreadFill");
-        const pctWidth = Math.min(100, (spread / 0.5) * 100);
-        fill.style.width = `${pctWidth}%`;
-        fill.style.background = spread >= 0.35 ? "var(--green)" : "var(--accent)";
-        document.getElementById("spreadNote").textContent =
-          spread >= 0.35 ? "Above 0.35% hurdle (viable window)" : "Below 0.35% fee hurdle (guard active)";
-
-        document.getElementById("burnerBal").textContent = `${bBal.toFixed(8)} ETH`;
-        document.getElementById("burnerNonce").textContent = bNonce;
-        document.getElementById("trustBal").textContent = `${tBal.toFixed(8)} ETH`;
-
-        const codeLen = cCode.length - 2;
-        const cEl = document.getElementById("contractStatus");
-        cEl.textContent = codeLen > 100 ? `Verified Active (${codeLen / 2} bytes)` : "Not Found";
-        cEl.style.color = codeLen > 100 ? "var(--green)" : "var(--red)";
-
-        document.getElementById("lastUpdated").textContent = new Date().toLocaleTimeString();
-        statusText.textContent = "Live";
-        pill.style.color = "var(--green)";
-      } catch (err) {
-        statusText.textContent = "RPC Error";
-        pill.style.color = "var(--red)";
+async function loadMorphoPositions() {
+  const query = `{
+    close: marketPositions(
+      first: 200,
+      orderBy: HealthFactor,
+      orderDirection: Asc,
+      where: {
+        chainId_in: [8453],
+        borrowShares_gte: "1",
+        healthFactor_gte: 0.50,
+        healthFactor_lte: 1.03
+      }
+    ) {
+      items {
+        user { address }
+        healthFactor
+        market {
+          marketId
+          lltv
+          loanAsset { symbol }
+          collateralAsset { symbol }
+        }
+        state {
+          borrowAssetsUsd
+          collateralUsd
+        }
       }
     }
+    watch: marketPositions(
+      first: 200,
+      orderBy: HealthFactor,
+      orderDirection: Asc,
+      where: {
+        chainId_in: [8453],
+        borrowShares_gte: "1",
+        healthFactor_gte: 1.0301,
+        healthFactor_lte: 1.15
+      }
+    ) {
+      items {
+        user { address }
+        healthFactor
+        market {
+          marketId
+          lltv
+          loanAsset { symbol }
+          collateralAsset { symbol }
+        }
+        state {
+          borrowAssetsUsd
+          collateralUsd
+        }
+      }
+    }
+  }`;
+  try {
+    const res = await fetch("https://blue-api.morpho.org/graphql", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ query })
+    });
+    const json = await res.json();
+    const closeItems = (json.data && json.data.close && json.data.close.items) || [];
+    const watchItems = (json.data && json.data.watch && json.data.watch.items) || [];
+    rawPositions = [...closeItems, ...watchItems];
+    renderPositions();
+    document.getElementById("syncStatus").textContent = "Last synced: " + new Date().toLocaleTimeString();
+  } catch (e) {
+    document.getElementById("posBody").innerHTML = `<tr><td colspan="8" class="err">Failed to load Morpho API: ${e.message}</td></tr>`;
+  }
+}
 
-    function toggleAuto() {
-      autoOn = !autoOn;
-      const btn = document.getElementById("autoBtn");
-      btn.textContent = autoOn ? "Auto: ON (10s)" : "Auto: OFF";
-      if (autoOn) {
-        timer = setInterval(refreshAll, 10000);
+function setFilterMode(mode) {
+  filterMode = mode;
+  document.getElementById("fltLiquid").classList.toggle("active", mode === "liquid");
+  document.getElementById("fltAll").classList.toggle("active", mode === "all");
+  renderPositions();
+}
+
+function renderPositions() {
+  const minDebt = parseFloat(document.getElementById("minDebtSel").value) || 0;
+  let ready = 0, hot = 0, watch = 0, trap = 0;
+
+  const filtered = rawPositions.filter(p => {
+    const debt = p.state?.borrowAssetsUsd || 0;
+    if (debt < minDebt) return false;
+    const colSym = (p.market?.collateralAsset?.symbol || "").toUpperCase();
+    const loanSym = (p.market?.loanAsset?.symbol || "").toUpperCase();
+    if (filterMode === "liquid") {
+      return LIQUID_TOKENS.has(colSym) && LIQUID_TOKENS.has(loanSym);
+    }
+    return true;
+  });
+
+  for (const p of filtered) {
+    const hf = p.healthFactor;
+    const debt = p.state?.borrowAssetsUsd || 0;
+    const col = p.state?.collateralUsd || 0;
+    if (hf < 1.0) {
+      if (col > debt) ready++;
+      else trap++;
+    } else if (hf <= 1.03) {
+      hot++;
+    } else {
+      watch++;
+    }
+  }
+
+  document.getElementById("kpiReady").textContent = ready;
+  document.getElementById("kpiHot").textContent = hot;
+  document.getElementById("kpiWatch").textContent = watch;
+  document.getElementById("kpiTrap").textContent = trap;
+
+  const tbody = document.getElementById("posBody");
+  if (filtered.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:20px;">No positions match current filter (HF 0.90 to 1.15).</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filtered.map(p => {
+    const colSym = p.market?.collateralAsset?.symbol || "?";
+    const loanSym = p.market?.loanAsset?.symbol || "?";
+    const lltv = (Number(p.market?.lltv || 0) / 1e16).toFixed(1) + "%";
+    const hf = p.healthFactor || 0;
+    const debt = p.state?.borrowAssetsUsd || 0;
+    const col = p.state?.collateralUsd || 0;
+    const addr = p.user?.address || "";
+    const shortAddr = addr.slice(0, 6) + "..." + addr.slice(-4);
+    const estBonus = (Math.min(debt, col) * 0.045);
+
+    let dropHtml = "";
+    let hfColor = "var(--green)";
+    if (hf < 1.0) {
+      if (col > debt) {
+        dropHtml = `<span class="badge b-red">READY NOW</span>`;
+        hfColor = "var(--red)";
       } else {
-        clearInterval(timer);
+        dropHtml = `<span class="badge b-muted">BAD DEBT TRAP</span>`;
+        hfColor = "var(--muted)";
       }
+    } else {
+      const dropPct = (1 - (1 / hf)) * 100;
+      const cls = hf <= 1.03 ? "b-amber" : "b-green";
+      hfColor = hf <= 1.03 ? "var(--amber)" : "var(--green)";
+      dropHtml = `<span class="badge ${cls}">-${dropPct.toFixed(2)}% drop</span>`;
     }
 
-    refreshAll();
-    timer = setInterval(refreshAll, 10000);
-  </script>
+    return `<tr>
+      <td><strong>${colSym} / ${loanSym}</strong></td>
+      <td>${lltv}</td>
+      <td style="font-weight:700;color:${hfColor};">${hf.toFixed(4)}</td>
+      <td>${dropHtml}</td>
+      <td>$${debt.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+      <td>$${col.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+      <td style="color:var(--green);">~$${estBonus.toFixed(2)}</td>
+      <td><a class="addr" href="https://basescan.org/address/${addr}" target="_blank">${shortAddr}</a></td>
+    </tr>`;
+  }).join("");
+}
+
+async function loadAll() {
+  await Promise.all([loadBaseTelemetry(), loadMorphoPositions()]);
+}
+
+function toggleAuto() {
+  autoRefresh = !autoRefresh;
+  const btn = document.getElementById("autoBtn");
+  btn.textContent = autoRefresh ? "Auto: 15s" : "Auto: OFF";
+  btn.classList.toggle("active", autoRefresh);
+  if (autoRefresh) {
+    if (!timerId) timerId = setInterval(loadAll, 15000);
+  } else {
+    clearInterval(timerId);
+    timerId = null;
+  }
+}
+
+loadAll();
+timerId = setInterval(loadAll, 15000);
+</script>
 </body>
 </html>
